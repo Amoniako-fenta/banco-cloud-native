@@ -1,0 +1,117 @@
+{
+  "planHash": "4576a6ab3ad35ce18b57b5fe72e50fe4a223188ce96147aaf908c7844a39937b",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-11-27T23:14:52.9778890Z",
+  "retryCount": 3,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 31262,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "angular-production-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E banco-cloud-frontend@0.0.0 build\r\n\u003E ng build\r\n\r\n\u001B[33m\u003E\u001B[39m Building...\r\n\u001B[32m\u221A\u001B[39m Building...\r\n\u001B[1mInitial chunk files\u001B[22m  \u001B[2m | \u001B[22m\u001B[1mNames\u001B[22m        \u001B[2m | \u001B[22m \u001B[1mRaw size\u001B[22m\u001B[2m | \u001B[22m\u001B[1mEstimated transfer size\u001B[22m\r\n\u001B[32mmain-J7MWQW6S.js\u001B[39m     \u001B[2m | \u001B[22m\u001B[2mmain\u001B[22m         \u001B[2m | \u001B[22m\u001B[36m348.14 kB\u001B[39m\u001B[2m | \u001B[22m               \u001B[36m89.89 kB\u001B[39m\r\n\u001B[32mpolyfills-FFHMD2TL.js\u001B[39m\u001B[2m | \u001B[22m\u001B[2mpolyfills\u001B[22m    \u001B[2m | \u001B[22m \u001B[36m34.52 kB\u001B[39m\u001B[2m | \u001B[22m               \u001B[36m11.28 kB\u001B[39m\r\n\u001B[32mstyles-5INURTSO.css\u001B[39m  \u001B[2m | \u001B[22m\u001B[2mstyles\u001B[22m       \u001B[2m | \u001B[22m  \u001B[36m0 bytes\u001B[39m\u001B[2m | \u001B[22m                \u001B[36m0 bytes\u001B[39m\r\n\r\n\u001B[1m \u001B[22m                    \u001B[2m | \u001B[22m\u001B[1mInitial total\u001B[22m\u001B[2m | \u001B[22m\u001B[1m382.66 kB\u001B[22m\u001B[2m | \u001B[22m              \u001B[1m101.17 kB\u001B[22m\r\n\r\nApplication bundle generation complete. [3.245 seconds]\r\n\r\n\u001B[1m\u001B[33m\u001B[33m\u25B2 \u001B[43;33m[\u001B[43;30mWARNING\u001B[43;33m]\u001B[0m \u001B[1mModule \u0027js-sha256\u0027 used by \u0027node_modules/keycloak-js/dist/keycloak.mjs\u0027 is not ESM\u001B[0m\r\n\r\n  CommonJS or AMD dependencies can cause optimization bailouts.\r\n  For more information see: \u001B[4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies\u001B[0m\r\n\r\n\u001B[39m\u001B[22m\r\nOutput location: C:\\Users\\Ignacio\\Downloads\\banco-cloud-native-main\\banco-cloud-native-main\\banco-cloud-frontend\\dist\\banco-cloud-frontend\r\n\r\n",
+        "durationMs": 6081
+      },
+      {
+        "name": "home-page-http-200",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\n\u003Chtml lang=\u0022en\u0022\u003E\n\u003Chead\u003E\n  \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\n  \u003Cmeta charset=\u0022utf-8\u0022\u003E\n  \u003Ctitle\u003EBancoCloudFrontend\u003C/title\u003E\n  \u003Cbase href=\u0022/\u0022\u003E\n  \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1\u0022\u003E\n  \u003Clink rel=\u0022icon\u0022 type=\u0022image/x-icon\u0022 href=\u0022favicon.ico\u0022\u003E\n\u003Clink rel=\u0022stylesheet\u0022 href=\u0022styles.css\u0022\u003E\u003C/head\u003E\n\u003Cbody\u003E\n  \u003Capp-root\u003E\u003C/app-root\u003E\n\u003Cscript src=\u0022polyfills.js\u0022 type=\u0022module\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022main.js\u0022 type=\u0022module\u0022\u003E\u003C/script\u003E\u003C/body\u003E\n\u003C/html\u003E\n\n--- server output ---\n\r\n\u003E banco-cloud-frontend@0.0.0 start\r\n\u003E ng serve --host 127.0.0.1 --port 4200\r\n\r\n\u001B[33m\u003E\u001B[39m Building...\r\n\u001B[32m\u221A\u001B[39m Building...\r\n\u001B[1mInitial chunk files\u001B[22m\u001B[2m | \u001B[22m\u001B[1mNames\u001B[22m        \u001B[2m | \u001B[22m \u001B[1mRaw size\u001B[22m\r\n\u001B[32mpolyfills.js\u001B[39m       \u001B[2m | \u001B[22m\u001B[2mpolyfills\u001B[22m    \u001B[2m | \u001B[22m \u001B[36m90.20 kB\u001B[39m\u001B[2m | \u001B[22m\r\n\u001B[32mmain.js\u001B[39m            \u001B[2m | \u001B[22m\u001B[2mmain\u001B[22m         \u001B[2m | \u001B[22m \u001B[36m51.03 kB\u001B[39m\u001B[2m | \u001B[22m\r\n\u001B[32mstyles.css\u001B[39m         \u001B[2m | \u001B[22m\u001B[2mstyles\u001B[22m       \u001B[2m | \u001B[22m \u001B[36m96 bytes\u001B[39m\u001B[2m | \u001B[22m\r\n\r\n\u001B[1m \u001B[22m                  \u001B[2m | \u001B[22m\u001B[1mInitial total\u001B[22m\u001B[2m | \u001B[22m\u001B[1m141.33 kB\u001B[22m\r\n\r\nApplication bundle generation complete. [2.419 seconds]\r\n\r\nWatch mode enabled. Watching for file changes...\r\nNOTE: Raw file sizes do not reflect development server per-request transformations.\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://127.0.0.1:\u001B[1m4200\u001B[22m/\u001B[39m\r\n",
+        "durationMs": 6688
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": false,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 1,
+        "outputSample": "\r\n\u003E banco-cloud-frontend@0.0.0 test\r\n\u003E ng test --watch=false --browsers=ChromeHeadless\r\n\r\n- Generating browser application bundles (phase: setup)...\r\n\u221A Browser application bundle generation complete.\r\n\u001B[1m\u001B[31m\r\nError: \u001B[96msrc/app/features/inicio/inicio.component.spec.ts\u001B[0m:\u001B[93m14\u001B[0m:\u001B[93m46\u001B[0m - \u001B[91merror\u001B[0m\u001B[90m TS2345: \u001B[0mArgument of type \u0027false\u0027 is not assignable to parameter of type \u0027undefined\u0027.\r\n\r\n\u001B[7m14\u001B[0m     keycloakService.isLoggedIn.and.resolveTo(false);\r\n\u001B[7m  \u001B[0m \u001B[91m                                             ~~~~~\u001B[0m\r\n\r\n\r\nError: \u001B[96msrc/app/features/inicio/inicio.component.spec.ts\u001B[0m:\u001B[93m36\u001B[0m:\u001B[93m5\u001B[0m - \u001B[91merror\u001B[0m\u001B[90m TS2347: \u001B[0mUntyped function calls may not accept type arguments.\r\n\r\n\u001B[7m36\u001B[0m     fixture.nativeElement.querySelector\u003CHTMLButtonElement\u003E(\u0027.login-button\u0027)?.click();\r\n\u001B[7m  \u001B[0m \u001B[91m    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\u001B[0m\r\n\r\n\r\n\u001B[39m\u001B[22m\r\n\u001B[32m27 11 2026 20:14:51.636:INFO [karma-server]: \u001B[39mKarma v6.4.4 server started at http://localhost:9876/\r\n\u001B[32m27 11 2026 20:14:51.638:INFO [launcher]: \u001B[39mLaunching browsers ChromeHeadless with concurrency unlimited\r\n\u001B[91m27 11 2026 20:14:51.638:ERROR [karma-server]: \u001B[39mError: Found 1 load error\r\n    at Server.\u003Canonymous\u003E (C:\\Users\\Ignacio\\Downloads\\banco-cloud-native-main\\banco-cloud-native-main\\banco-cloud-frontend\\node_modules\\karma\\lib\\server.js:243:26)\r\n    at Object.onceWrapper (node:events:622:28)\r\n    at Server.emit (node:events:520:35)\r\n    at emitListeningNT (node:net:1991:10)\r\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)\r\n\u221A Browser application bundle generation complete.\r\n\u221A Browser application bundle generation complete.\r\n",
+        "durationMs": 15682,
+        "testResults": {
+          "testFramework": "jasmine",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 0,
+          "testsPassed": 0,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": true
+        }
+      }
+    ],
+    "executions": [
+      {
+        "source": "setup[0]",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "ci"
+        ],
+        "cwd": "C:\\Users\\Ignacio\\Downloads\\banco-cloud-native-main\\banco-cloud-native-main\\banco-cloud-frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "angular-production-build",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "C:\\Users\\Ignacio\\Downloads\\banco-cloud-native-main\\banco-cloud-native-main\\banco-cloud-frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "home-page-http-200",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "start",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "4200"
+        ],
+        "cwd": "C:\\Users\\Ignacio\\Downloads\\banco-cloud-native-main\\banco-cloud-native-main\\banco-cloud-frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "test",
+          "--",
+          "--watch=false",
+          "--browsers=ChromeHeadless"
+        ],
+        "cwd": "C:\\Users\\Ignacio\\Downloads\\banco-cloud-native-main\\banco-cloud-native-main\\banco-cloud-frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

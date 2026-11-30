@@ -6,48 +6,96 @@ echo   Levantando Banco Cloud (todo en un click)
 echo ============================================
 
 echo.
-echo [1/8] Levantando Keycloak (Docker)...
+echo [1/11] Levantando Keycloak (Docker)...
 cd /d "%~dp0keycloak"
 docker compose up -d
 
 echo.
-echo [2/8] Levantando base de datos PostgreSQL (Docker)...
+echo [2/11] Levantando base de datos PostgreSQL (Docker)...
 cd /d "%~dp0db"
 docker compose up -d
 
 echo.
-echo [3/8] Levantando RabbitMQ (Docker)...
+echo [3/11] Levantando RabbitMQ (Docker)...
 cd /d "%~dp0rabbitmq"
 docker compose up -d
 
 echo.
-echo Esperando 25 segundos para que PostgreSQL,
-echo RabbitMQ y Keycloak terminen de iniciar...
+echo [4/11] Levantando Kafka y Zookeeper (Docker)...
+cd /d "%~dp0kafka"
+docker compose up -d
+
+echo.
+echo [5/11] Levantando Kafka UI (Docker)...
+cd /d "%~dp0kafka-ui"
+docker compose up -d
+
+echo.
+echo Esperando a que Kafka y sus brokers esten disponibles...
+
+set "KAFKA_READY=0"
+
+for /L %%I in (1,1,30) do (
+
+    docker exec banco-kafka-1 kafka-broker-api-versions --bootstrap-server kafka-1:29092 >nul 2>&1
+
+    if not errorlevel 1 (
+
+        docker exec banco-kafka-2 kafka-broker-api-versions --bootstrap-server kafka-2:29093 >nul 2>&1
+
+        if not errorlevel 1 (
+            set "KAFKA_READY=1"
+            goto KAFKA_LISTO
+        )
+
+    )
+
+    echo Esperando brokers Kafka... intento %%I/30
+    timeout /t 2 /nobreak >nul
+)
+
+:KAFKA_LISTO
+
+if "%KAFKA_READY%"=="0" (
+    echo ERROR: Kafka no inicio correctamente.
+    echo Revisa Docker Desktop y los contenedores.
+    pause
+    exit /b 1
+)
+
+echo Kafka y ambos brokers estan disponibles.
+
+echo.
+echo Esperando a que PostgreSQL, RabbitMQ y Keycloak terminen de iniciar...
 timeout /t 25 /nobreak >nul
 
 echo.
-echo [4/8] Levantando banco-cloud-usuarios...
-start "usuarios" cmd /k "cd /d "%~dp0banco-cloud-usuarios" && mvnw.cmd spring-boot:run"
+echo [6/11] Levantando banco-cloud-usuarios...
+start "usuarios" /D "%~dp0banco-cloud-usuarios" cmd /k "mvnw.cmd spring-boot:run"
 
 echo.
-echo [5/8] Levantando banco-cloud-sucursales...
-start "sucursales" cmd /k "cd /d "%~dp0banco-cloud-sucursales" && mvnw.cmd spring-boot:run"
+echo [7/11] Levantando banco-cloud-sucursales...
+start "sucursales" /D "%~dp0banco-cloud-sucursales" cmd /k "mvnw.cmd spring-boot:run"
 
 echo.
-echo [6/8] Levantando banco-cloud-cajeros...
-start "cajeros" cmd /k "cd /d "%~dp0banco-cloud-cajeros" && mvnw.cmd spring-boot:run"
+echo [8/11] Levantando banco-cloud-cajeros...
+start "cajeros" /D "%~dp0banco-cloud-cajeros" cmd /k "mvnw.cmd spring-boot:run"
 
 echo.
 echo Esperando 5 segundos antes de iniciar el BFF...
 timeout /t 5 /nobreak >nul
 
 echo.
-echo [7/8] Levantando banco-cloud-bff...
-start "bff" cmd /k "cd /d "%~dp0banco-cloud-bff" && set KEYCLOAK_AUDIENCE=banco-cloud-frontend && mvnw.cmd spring-boot:run"
+echo [9/11] Levantando banco-cloud-bff...
+start "bff" /D "%~dp0banco-cloud-bff" cmd /k "set KEYCLOAK_AUDIENCE=banco-cloud-frontend && mvnw.cmd spring-boot:run"
 
 echo.
-echo [8/8] Levantando banco-cloud-rabbit-admin...
-start "rabbit-admin" cmd /k "cd /d "%~dp0banco-cloud-rabbit-admin" && mvnw.cmd spring-boot:run"
+echo [10/11] Levantando banco-cloud-rabbit-admin...
+start "rabbit-admin" /D "%~dp0banco-cloud-rabbit-admin" cmd /k "mvnw.cmd spring-boot:run"
+
+echo.
+echo [11/11] Levantando banco-cloud-kafka-admin...
+start "kafka-admin" /D "%~dp0banco-cloud-kafka-admin" cmd /k "mvnw.cmd spring-boot:run"
 
 echo.
 echo Levantando frontend Angular...
@@ -60,7 +108,7 @@ if not exist "%~dp0banco-cloud-frontend\node_modules" (
     call npm install
 )
 
-start "frontend" cmd /k "cd /d "%~dp0banco-cloud-frontend" && npm start"
+start "frontend" /D "%~dp0banco-cloud-frontend" cmd /k "npm start"
 
 echo.
 echo ============================================
@@ -74,8 +122,10 @@ echo Sucursales:      http://localhost:8082
 echo Cajeros:         http://localhost:8083
 echo BFF:             http://localhost:8084
 echo Rabbit Admin:    http://localhost:8085
+echo Kafka Admin:     http://localhost:8086
 echo Frontend:        http://localhost:4200
 echo RabbitMQ Admin:  http://localhost:15672
+echo Kafka UI:        http://localhost:8088
 echo Keycloak:        http://localhost:8180
 echo.
 echo ============================================
@@ -96,11 +146,17 @@ echo.
 echo Rabbit Admin debe mostrar:
 echo Started RabbitAdminApplication
 echo.
+echo Kafka Admin debe mostrar:
+echo Started KafkaAdminApplication
+echo.
 echo Angular debe estar disponible en:
 echo http://localhost:4200
 echo.
 echo RabbitMQ:
 echo http://localhost:15672
+echo.
+echo Kafka UI:
+echo http://localhost:8088
 echo.
 echo Keycloak:
 echo http://localhost:8180

@@ -1,10 +1,13 @@
 package banco_cloud_usuarios.service;
 
 import banco_cloud_usuarios.entity.Usuario;
+import banco_cloud_usuarios.kafka.event.UsuarioKafkaEvent;
+import banco_cloud_usuarios.kafka.producer.UsuarioKafkaProducer;
 import banco_cloud_usuarios.rabbit.producer.UsuarioEventProducer;
 import banco_cloud_usuarios.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -12,13 +15,16 @@ public class UsuarioService {
 
     private final UsuarioRepository repository;
     private final UsuarioEventProducer usuarioEventProducer;
+    private final UsuarioKafkaProducer usuarioKafkaProducer;
 
     public UsuarioService(
             UsuarioRepository repository,
-            UsuarioEventProducer usuarioEventProducer
+            UsuarioEventProducer usuarioEventProducer,
+            UsuarioKafkaProducer usuarioKafkaProducer
     ) {
         this.repository = repository;
         this.usuarioEventProducer = usuarioEventProducer;
+        this.usuarioKafkaProducer = usuarioKafkaProducer;
     }
 
     public List<Usuario> obtenerTodos() {
@@ -65,6 +71,12 @@ public class UsuarioService {
         usuarioEventProducer.publicarUsuarioCreado(
                 guardado
         );
+        usuarioKafkaProducer.enviarEvento(new UsuarioKafkaEvent(
+                guardado.getId(),
+                guardado.getEmail(),
+                "USUARIO_CREADO",
+                Instant.now()
+        ));
 
         return guardado;
     }
@@ -79,7 +91,15 @@ public class UsuarioService {
         usuario.setNombre(datos.getNombre());
         usuario.setEmail(datos.getEmail());
 
-        return repository.save(usuario);
+        Usuario usuarioGuardado = repository.save(usuario);
+        usuarioKafkaProducer.enviarEvento(new UsuarioKafkaEvent(
+                usuarioGuardado.getId(),
+                usuarioGuardado.getEmail(),
+                "USUARIO_ACTUALIZADO",
+                Instant.now()
+        ));
+
+        return usuarioGuardado;
     }
 
     public Usuario autorizar(Long id) {
