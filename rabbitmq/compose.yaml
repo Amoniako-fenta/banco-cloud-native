@@ -1,21 +1,60 @@
 services:
-
-  rabbitmq:
+  rabbitmq1:
     image: rabbitmq:4-management
-    container_name: banco-cloud-rabbitmq
-
+    container_name: banco-cloud-rabbitmq-1
+    hostname: rabbitmq1
+    environment:
+      RABBITMQ_NODENAME: rabbit@rabbitmq1
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE:-BancoCloudLocalClusterCookie_ChangeMe}
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USER:-admin}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:-admin123}
     ports:
       - "5672:5672"
       - "15672:15672"
-
-    environment:
-      RABBITMQ_DEFAULT_USER: admin
-      RABBITMQ_DEFAULT_PASS: admin123
-
     volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
-
+      - rabbitmq1-data:/var/lib/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    networks:
+      - banco-rabbit-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
     restart: unless-stopped
 
+  rabbitmq2:
+    image: rabbitmq:4-management
+    container_name: banco-cloud-rabbitmq-2
+    hostname: rabbitmq2
+    environment:
+      RABBITMQ_NODENAME: rabbit@rabbitmq2
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE:-BancoCloudLocalClusterCookie_ChangeMe}
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USER:-admin}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:-admin123}
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+    volumes:
+      - rabbitmq2-data:/var/lib/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    depends_on:
+      rabbitmq1:
+        condition: service_healthy
+    networks:
+      - banco-rabbit-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+networks:
+  banco-rabbit-net:
+    name: banco-rabbit-net
+    driver: bridge
+
 volumes:
-  rabbitmq-data:
+  rabbitmq1-data:
+  rabbitmq2-data:

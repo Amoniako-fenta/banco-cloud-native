@@ -15,6 +15,9 @@ public class RabbitUsuarioTestProducer {
     @Value("${bancocloud.rabbit.usuario.routing-key}")
     private String routingKey;
 
+    @Value("${bancocloud.rabbit.topic.exchange}")
+    private String topicExchange;
+
 
     public RabbitUsuarioTestProducer(
             RabbitTemplate rabbitTemplate
@@ -43,6 +46,11 @@ public class RabbitUsuarioTestProducer {
         );
     }
 
+
+    public void enviarEventoTopic() {
+        String mensaje = "{\"usuarioId\":998,\"evento\":\"USUARIO_TOPIC_PRUEBA\",\"email\":\"topic@bancocloud.cl\"}";
+        rabbitTemplate.convertAndSend(topicExchange, "usuarios.prueba.creado", mensaje);
+    }
 
     public void enviarReintento() {
 

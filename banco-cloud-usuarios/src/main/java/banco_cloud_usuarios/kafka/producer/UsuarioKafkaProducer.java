@@ -25,11 +25,22 @@ public class UsuarioKafkaProducer {
     }
 
     public void enviarEvento(UsuarioKafkaEvent event) {
-        kafkaTemplate.send(
-                usuariosTopic,
-                String.valueOf(event.usuarioId()),
-                event
-        );
-        log.info("Evento Kafka enviado al topic {}: {}", usuariosTopic, event);
+        String key = event.usuarioId() != null
+                ? String.valueOf(event.usuarioId())
+                : "sin-id";
+
+        kafkaTemplate.send(usuariosTopic, key, event).whenComplete((result, ex) -> {
+            if (ex != null) {
+                log.error("[KAFKA-PRODUCER] Error enviando evento de usuario key={}: {}",
+                        key, ex.getMessage(), ex);
+            } else {
+                log.info("[KAFKA-PRODUCER] Evento usuario enviado -> topic={}, partition={}, offset={}, key={}, tipo={}",
+                        result.getRecordMetadata().topic(),
+                        result.getRecordMetadata().partition(),
+                        result.getRecordMetadata().offset(),
+                        key,
+                        event.tipoEvento());
+            }
+        });
     }
 }

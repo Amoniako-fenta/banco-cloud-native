@@ -31,6 +31,12 @@ public class RabbitUsuarioTestController {
     }
 
 
+    @PostMapping("/topic")
+    public ResponseEntity<String> probarTopic() {
+        producer.enviarEventoTopic();
+        return ResponseEntity.ok("Mensaje publicado por exchange Topic. Revisar cola de Usuarios.");
+    }
+
     @PostMapping("/reintento")
     public ResponseEntity<String> probarReintento() {
 

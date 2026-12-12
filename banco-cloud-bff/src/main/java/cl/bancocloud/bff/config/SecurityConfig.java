@@ -9,6 +9,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
@@ -29,6 +30,15 @@ import java.util.stream.Collectors;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
+
+    @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
+    private String issuerUri;
+
+    @Value("${spring.security.oauth2.resourceserver.jwt.jwk-set-uri}")
+    private String jwkSetUri;
+
+    @Value("${bancocloud.security.audience:}")
+    private String expectedAudience;
 
     // Orígenes permitidos para el frontend Angular (CloudFront/S3 o el
     // dominio final). Separados por coma. En local: http://localhost:4200
@@ -58,26 +68,25 @@ public class SecurityConfig {
     }
 
     /**
-     * Decoder de JWT que valida el token contra Keycloak: firma, expiración,
-     * e issuer.
+     * Valida firma, expiración, issuer y, cuando está configurado, audience.
+     * Las URL se obtienen de application.properties para evitar valores
+     * localhost escritos directamente en el código.
      */
     @Bean
     public JwtDecoder jwtDecoder() {
-        String issuer =
-                "http://localhost:8180/realms/banco-cloud";
-
-        String jwkSetUri =
-                "http://localhost:8180/realms/banco-cloud/protocol/openid-connect/certs";
-
-        NimbusJwtDecoder decoder =
-                NimbusJwtDecoder
-                        .withJwkSetUri(jwkSetUri)
-                        .build();
+        NimbusJwtDecoder decoder = NimbusJwtDecoder
+                .withJwkSetUri(jwkSetUri)
+                .build();
 
         OAuth2TokenValidator<Jwt> issuerValidator =
-                JwtValidators.createDefaultWithIssuer(issuer);
+                JwtValidators.createDefaultWithIssuer(issuerUri);
 
-        decoder.setJwtValidator(issuerValidator);
+        if (expectedAudience != null && !expectedAudience.isBlank()) {
+            decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                    issuerValidator, new AudienceValidator(expectedAudience)));
+        } else {
+            decoder.setJwtValidator(issuerValidator);
+        }
 
         return decoder;
     }

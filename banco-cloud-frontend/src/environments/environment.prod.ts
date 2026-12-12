@@ -1,10 +1,10 @@
 export const environment = {
   production: true,
-  // En build de produccion esto se reemplaza por la URL publica del BFF
-  // (dominio/EC2 detras del proxy). Ver Guia_Despliegue_Banco_Cloud_Keycloak.
-  apiUrl: 'https://TU_DOMINIO_O_IP/api',
+  // Reemplazar por la URL real de AWS API Gateway, incluyendo /api.
+  apiUrl: 'https://TU_API_ID.execute-api.TU_REGION.amazonaws.com/api',
   keycloak: {
-    url: 'https://TU_DOMINIO_O_IP/auth',
+    // Keycloak 26 usa la raíz del servidor salvo que KC_HTTP_RELATIVE_PATH=/auth esté configurado.
+    url: 'https://TU_DOMINIO_KEYCLOAK',
     realm: 'banco-cloud',
     clientId: 'banco-cloud-frontend'
   }

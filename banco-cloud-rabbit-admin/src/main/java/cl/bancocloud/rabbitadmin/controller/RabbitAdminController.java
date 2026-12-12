@@ -110,9 +110,8 @@ public class RabbitAdminController {
 
     ) {
 
-        service.crearExchange(
-                request.nombre()
-        );
+        String tipo = request.tipo() == null ? "direct" : request.tipo().toLowerCase();
+        service.crearExchange(request.nombre(), tipo);
 
 
         return ResponseEntity.ok(
@@ -122,7 +121,10 @@ public class RabbitAdminController {
                         "Exchange creado correctamente",
 
                         "exchange",
-                        request.nombre()
+                        request.nombre(),
+
+                        "tipo",
+                        tipo
                 )
         );
     }
@@ -181,7 +183,8 @@ public class RabbitAdminController {
 
                 request.exchange(),
 
-                request.routingKey()
+                request.routingKey(),
+                request.tipoExchange()
         );
 
 
@@ -198,7 +201,10 @@ public class RabbitAdminController {
                         request.exchange(),
 
                         "routingKey",
-                        request.routingKey()
+                        request.routingKey(),
+
+                        "tipoExchange",
+                        request.tipoExchange() == null ? "direct" : request.tipoExchange().toLowerCase()
                 )
         );
     }
@@ -220,7 +226,8 @@ public class RabbitAdminController {
 
                 request.exchange(),
 
-                request.routingKey()
+                request.routingKey(),
+                request.tipoExchange()
         );
 
 
@@ -237,7 +244,10 @@ public class RabbitAdminController {
                         request.exchange(),
 
                         "routingKey",
-                        request.routingKey()
+                        request.routingKey(),
+
+                        "tipoExchange",
+                        request.tipoExchange() == null ? "direct" : request.tipoExchange().toLowerCase()
                 )
         );
     }

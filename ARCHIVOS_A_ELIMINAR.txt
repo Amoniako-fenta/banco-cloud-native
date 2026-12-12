@@ -1,0 +1,3 @@
+Eliminar manualmente si existe este archivo accidental:
+
+banco-cloud-usuarios/src/main/java/banco_cloud_usuarios/kafka/producer/UsuarioKafkaProducer.java Java

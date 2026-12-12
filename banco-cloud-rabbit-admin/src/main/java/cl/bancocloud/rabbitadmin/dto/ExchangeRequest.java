@@ -4,21 +4,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
 public record ExchangeRequest(
+        @NotBlank(message = "El nombre del exchange es obligatorio")
+        @Pattern(regexp = "^[a-zA-Z0-9._-]+$", message = "El nombre del exchange contiene caracteres inválidos")
+        String nombre,
 
-        @NotBlank(
-                message =
-                        "El nombre del exchange es obligatorio"
-        )
-
-        @Pattern(
-                regexp =
-                        "^[a-zA-Z0-9._-]+$",
-
-                message =
-                        "El nombre del exchange contiene caracteres inválidos"
-        )
-
-        String nombre
-
-) {
-}
+        @Pattern(regexp = "(?i)direct|topic", message = "El tipo debe ser direct o topic")
+        String tipo
+) {}

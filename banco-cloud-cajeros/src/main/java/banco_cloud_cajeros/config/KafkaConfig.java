@@ -30,7 +30,7 @@ public class KafkaConfig {
     public NewTopic cajerosEventosTopic() {
         return TopicBuilder.name(cajerosTopic)
                 .partitions(3)
-                .replicas(2)
+                .replicas(3)
                 .config("retention.ms", "259200000") // 3 días
                 .config("cleanup.policy", "delete")
                 .build();
@@ -40,7 +40,7 @@ public class KafkaConfig {
     public NewTopic cajerosEventosDltTopic() {
         return TopicBuilder.name(cajerosDltTopic)
                 .partitions(3)
-                .replicas(2)
+                .replicas(3)
                 .config("retention.ms", "604800000") // 7 días
                 .config("cleanup.policy", "delete")
                 .build();

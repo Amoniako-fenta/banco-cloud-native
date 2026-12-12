@@ -1,0 +1,14 @@
+APLICAR MEJORAS BANCO CLOUD NATIVE - DSY1107
+
+1. Haz una copia de seguridad de tu carpeta actual antes de reemplazar archivos.
+2. Extrae este ZIP directamente dentro de la carpeta raíz banco-cloud-native-main (la que contiene banco-cloud-usuarios, banco-cloud-cajeros, rabbitmq, kafka, etc.).
+3. Acepta combinar carpetas y reemplazar los archivos existentes.
+4. NO reemplaces ni borres la carpeta oculta .git de tu proyecto.
+5. Conserva tu archivo local keycloak/.env; este paquete no lo incluye ni lo reemplaza. Si aún no existe, copia keycloak/.env.example a keycloak/.env y modifica sus contraseñas.
+6. Elimina manualmente este archivo accidental del proyecto si existe:
+   banco-cloud-usuarios/src/main/java/banco_cloud_usuarios/kafka/producer/UsuarioKafkaProducer.java Java
+7. Lee README-FASE1-CAMBIOS.md y sigue las pruebas antes de hacer commit/push.
+
+IMPORTANTE: las configuraciones locales cambian. Los endpoints de los microservicios y administradores ahora requieren Authorization: Bearer <access_token> de Keycloak. Configura el Audience Mapper indicado en README-AWS-ENTREGA.md.
+
+No subas .env, claves, tokens, contraseñas reales ni archivos de credenciales a GitHub.

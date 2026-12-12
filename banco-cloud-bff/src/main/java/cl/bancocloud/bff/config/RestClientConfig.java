@@ -3,33 +3,47 @@ package cl.bancocloud.bff.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.client.RestClient;
 
 /**
- * Define un RestClient por cada microservicio interno.
- * Las URL se leen de application.properties (que a su vez las toma de
- * variables de entorno), para que en AWS solo haya que setear
- * USUARIOS_SERVICE_URL / SUCURSALES_SERVICE_URL / CAJEROS_SERVICE_URL
- * en /home/ec2-user/.banco-cloud.env sin tocar código.
+ * RestClient por microservicio. Reenvía el mismo Bearer token validado por el BFF
+ * para que cada microservicio también pueda validar el JWT recibido.
  */
 @Configuration
 public class RestClientConfig {
 
+    private RestClient.Builder builder(String baseUrl) {
+        return RestClient.builder()
+                .baseUrl(baseUrl)
+                .requestInterceptor((request, body, execution) -> {
+                    Authentication authentication =
+                            SecurityContextHolder.getContext().getAuthentication();
+                    if (authentication instanceof JwtAuthenticationToken jwtAuthentication) {
+                        request.getHeaders().setBearerAuth(
+                                jwtAuthentication.getToken().getTokenValue());
+                    }
+                    return execution.execute(request, body);
+                });
+    }
+
     @Bean
     public RestClient usuariosRestClient(
             @Value("${bancocloud.usuarios.url}") String baseUrl) {
-        return RestClient.builder().baseUrl(baseUrl).build();
+        return builder(baseUrl).build();
     }
 
     @Bean
     public RestClient sucursalesRestClient(
             @Value("${bancocloud.sucursales.url}") String baseUrl) {
-        return RestClient.builder().baseUrl(baseUrl).build();
+        return builder(baseUrl).build();
     }
 
     @Bean
     public RestClient cajerosRestClient(
             @Value("${bancocloud.cajeros.url}") String baseUrl) {
-        return RestClient.builder().baseUrl(baseUrl).build();
+        return builder(baseUrl).build();
     }
 }

@@ -8,6 +8,14 @@ echo ============================================
 echo.
 echo [1/11] Levantando Keycloak (Docker)...
 cd /d "%~dp0keycloak"
+if not exist ".env" (
+    echo No existe keycloak\.env.
+    copy ".env.example" ".env" >nul
+    echo Se creo keycloak\.env desde .env.example.
+    echo Edita ese archivo y reemplaza las claves de ejemplo antes de continuar.
+    pause
+    exit /b 1
+)
 docker compose up -d
 
 echo.
@@ -16,9 +24,32 @@ cd /d "%~dp0db"
 docker compose up -d
 
 echo.
-echo [3/11] Levantando RabbitMQ (Docker)...
+echo [3/11] Levantando RabbitMQ en cluster de 2 nodos (Docker)...
 cd /d "%~dp0rabbitmq"
+REM Quitar el contenedor antiguo de un solo nodo si existe y ocupa el puerto 5672.
+docker rm -f banco-cloud-rabbitmq >nul 2>&1
 docker compose up -d
+
+echo.
+echo Esperando a que RabbitMQ forme el cluster...
+set "RABBIT_READY=0"
+for /L %%I in (1,1,30) do (
+    docker exec banco-cloud-rabbitmq-1 rabbitmqctl cluster_status 2>nul | findstr /C:"rabbit@rabbitmq2" >nul
+    if not errorlevel 1 (
+        set "RABBIT_READY=1"
+        goto RABBIT_LISTO
+    )
+    echo Esperando nodos RabbitMQ... intento %%I/30
+    timeout /t 2 /nobreak >nul
+)
+:RABBIT_LISTO
+if "%RABBIT_READY%"=="0" (
+    echo ERROR: RabbitMQ no formo el cluster de dos nodos.
+    echo Revisa docker compose logs rabbitmq1 rabbitmq2 desde la carpeta rabbitmq.
+    pause
+    exit /b 1
+)
+echo Cluster RabbitMQ de dos nodos disponible.
 
 echo.
 echo [4/11] Levantando Kafka y Zookeeper (Docker)...
@@ -44,8 +75,11 @@ for /L %%I in (1,1,30) do (
         docker exec banco-kafka-2 kafka-broker-api-versions --bootstrap-server kafka-2:29093 >nul 2>&1
 
         if not errorlevel 1 (
-            set "KAFKA_READY=1"
-            goto KAFKA_LISTO
+            docker exec banco-kafka-3 kafka-broker-api-versions --bootstrap-server kafka-3:29094 >nul 2>&1
+            if not errorlevel 1 (
+                set "KAFKA_READY=1"
+                goto KAFKA_LISTO
+            )
         )
 
     )
@@ -63,7 +97,7 @@ if "%KAFKA_READY%"=="0" (
     exit /b 1
 )
 
-echo Kafka y ambos brokers estan disponibles.
+echo Kafka y los tres brokers estan disponibles.
 
 echo.
 echo Esperando a que PostgreSQL, RabbitMQ y Keycloak terminen de iniciar...
@@ -126,6 +160,7 @@ echo Kafka Admin:     http://localhost:8086
 echo Frontend:        http://localhost:4200
 echo RabbitMQ Admin:  http://localhost:15672
 echo Kafka UI:        http://localhost:8088
+echo RabbitMQ nodo 2:  http://localhost:15673
 echo Keycloak:        http://localhost:8180
 echo.
 echo ============================================

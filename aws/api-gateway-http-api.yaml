@@ -1,0 +1,109 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Banco Cloud Native - API Manager mediante Amazon API Gateway HTTP API,
+  integración HTTP proxy con BFF y autorización JWT de Keycloak.
+
+Parameters:
+  BffBaseUrl:
+    Type: String
+    Description: URL pública HTTPS del BFF, sin barra final (ej. https://bff.midominio.cl:8084).
+  KeycloakIssuer:
+    Type: String
+    Description: Issuer exacto del realm (ej. https://id.midominio.cl/realms/banco-cloud).
+  JwtAudience:
+    Type: String
+    Default: banco-cloud-frontend
+    Description: Audience incluida en el access token por un Audience Mapper de Keycloak.
+  FrontendOrigin:
+    Type: String
+    Description: Origen HTTPS exacto del frontend (ej. https://d123.cloudfront.net).
+
+Resources:
+  BancoCloudHttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: banco-cloud-native-api
+      ProtocolType: HTTP
+      Description: API Manager de Banco Cloud Native
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref FrontendOrigin
+        AllowMethods:
+          - GET
+          - POST
+          - PUT
+          - PATCH
+          - DELETE
+          - OPTIONS
+        AllowHeaders:
+          - Authorization
+          - Content-Type
+          - Accept
+        MaxAge: 86400
+
+  BancoCloudJwtAuthorizer:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      ApiId: !Ref BancoCloudHttpApi
+      Name: banco-cloud-keycloak-jwt
+      AuthorizerType: JWT
+      IdentitySource:
+        - $request.header.Authorization
+      JwtConfiguration:
+        Issuer: !Ref KeycloakIssuer
+        Audience:
+          - !Ref JwtAudience
+
+  BffProxyIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref BancoCloudHttpApi
+      IntegrationType: HTTP_PROXY
+      IntegrationMethod: ANY
+      IntegrationUri: !Sub '${BffBaseUrl}/api/{proxy}'
+      PayloadFormatVersion: '1.0'
+      TimeoutInMillis: 30000
+
+  BffApiRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref BancoCloudHttpApi
+      RouteKey: 'ANY /api/{proxy+}'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref BancoCloudJwtAuthorizer
+      Target: !Sub 'integrations/${BffProxyIntegration}'
+
+  BffRootIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref BancoCloudHttpApi
+      IntegrationType: HTTP_PROXY
+      IntegrationMethod: ANY
+      IntegrationUri: !Sub '${BffBaseUrl}/api'
+      PayloadFormatVersion: '1.0'
+      TimeoutInMillis: 30000
+
+  BffApiRootRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref BancoCloudHttpApi
+      RouteKey: 'ANY /api'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref BancoCloudJwtAuthorizer
+      Target: !Sub 'integrations/${BffRootIntegration}'
+
+  BancoCloudDefaultStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref BancoCloudHttpApi
+      StageName: $default
+      AutoDeploy: true
+
+Outputs:
+  ApiManagerUrl:
+    Description: URL base para configurar Angular en environment.prod.ts
+    Value: !GetAtt BancoCloudHttpApi.ApiEndpoint
+  ApiManagerApiId:
+    Value: !Ref BancoCloudHttpApi
+  JwtAuthorizerId:
+    Value: !Ref BancoCloudJwtAuthorizer

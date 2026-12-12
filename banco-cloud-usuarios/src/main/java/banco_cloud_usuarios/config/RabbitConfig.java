@@ -5,6 +5,7 @@ import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
+import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -32,6 +33,9 @@ public class RabbitConfig {
     @Value("${bancocloud.rabbit.usuario.dlq-routing-key}")
     private String usuarioDlqRoutingKey;
 
+    @Value("${bancocloud.rabbit.topic.exchange}")
+    private String eventosTopicExchange;
+
 
     @Bean
     public DirectExchange usuarioExchange() {
@@ -42,6 +46,11 @@ public class RabbitConfig {
         );
     }
 
+
+    @Bean
+    public TopicExchange eventosTopicExchange() {
+        return new TopicExchange(eventosTopicExchange, true, false);
+    }
 
     @Bean
     public DirectExchange usuarioDeadLetterExchange() {
@@ -79,6 +88,14 @@ public class RabbitConfig {
                 .with(usuarioRoutingKey);
     }
 
+
+    @Bean
+    public Binding usuarioTopicBinding() {
+        return BindingBuilder
+                .bind(usuarioQueue())
+                .to(eventosTopicExchange())
+                .with("usuarios.#");
+    }
 
     @Bean
     public Binding usuarioDeadLetterBinding() {
